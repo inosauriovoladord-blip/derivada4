@@ -1,0 +1,292 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>⚡ DerivaNatural ⚡ | Versión final</title>
+    <style>
+        body { background: #0a0f1e; color: #0ff; font-family: monospace; padding: 2rem; max-width: 900px; margin: auto; }
+        input, button { background: #1a1f2e; border: 1px solid cyan; color: cyan; padding: 0.7rem; font-size: 1.2rem; border-radius: 8px; }
+        button { cursor: pointer; background: #0a0f1e; }
+        button:hover { background: cyan; color: black; }
+        .resultado { background: #010a14; border-left: 4px solid cyan; padding: 1rem; margin-top: 1.5rem; }
+        .paso { border-bottom: 1px dotted #0ff3; padding: 0.5rem 0; }
+        .ejemplos { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
+        .ejemplo { background: #0ff1; border: 1px solid cyan; border-radius: 20px; padding: 0.2rem 0.8rem; cursor: pointer; }
+        .firma { text-align: right; margin-top: 2rem; border-top: 1px solid cyan; padding-top: 0.5rem; font-size: 0.8rem; }
+<link rel="stylesheet" href="estilos.css">
+    </style>
+</head>
+<body>
+
+<h2>🧠 DERIVADOR COMPLETO</h2>
+<p>Escribe directo: <strong>5x+7, 3x^2, sen2x, cos3x, tanx, e^(2x), x^2 senx</strong></p>
+
+<input type="text" id="funcion" size="50" value="x^2 senx" style="width: 100%;">
+<button id="derivar">📐 DERIVAR</button>
+
+<div class="ejemplos">
+    <span>🔽 Ejemplos:</span>
+    <div class="ejemplo" data-expr="5x+7">5x+7</div>
+    <div class="ejemplo" data-expr="3x^2">3x²</div>
+    <div class="ejemplo" data-expr="sen2x">sen2x</div>
+    <div class="ejemplo" data-expr="cos3x">cos3x</div>
+    <div class="ejemplo" data-expr="cos6x">cos6x</div>
+    <div class="ejemplo" data-expr="tanx">tanx</div>
+    <div class="ejemplo" data-expr="e^(2x)">e^(2x)</div>
+    <div class="ejemplo" data-expr="ln5x">ln5x</div>
+    <div class="ejemplo" data-expr="x^2 senx">x² senx</div>
+    <div class="ejemplo" data-expr="x senx">x senx</div>
+</div>
+
+<div id="resultado" class="resultado">✨ Escribe una función y dale clic ✨</div>
+
+<div class="firma">Daniel Espinoza Elías 6to C</div>
+
+<script>
+    // Derivador 100% manual
+    function derivarManual(expr) {
+        let pasos = [];
+        
+        // Eliminar espacios
+        expr = expr.replace(/\s/g, '');
+        
+        // ========== CASO: sen(kx) con número ==========
+        let senMatch = expr.match(/^sen(\d+)x$/);
+        if (senMatch) {
+            let k = senMatch[1];
+            let derivada = `${k}cos${k}x`;
+            pasos.push(`📌 Función: sen${k}x`);
+            pasos.push(`📌 Regla: d/dx[sen(u)] = cos(u) · du/dx`);
+            pasos.push(`📌 u = ${k}x, du/dx = ${k}`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: senx (sin número) ==========
+        if (expr === 'senx') {
+            let derivada = 'cosx';
+            pasos.push(`📌 Función: senx`);
+            pasos.push(`📌 Regla: d/dx[sen(x)] = cos(x)`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: cos(kx) con número ==========
+        let cosMatch = expr.match(/^cos(\d+)x$/);
+        if (cosMatch) {
+            let k = cosMatch[1];
+            let derivada = `-${k}sen${k}x`;
+            pasos.push(`📌 Función: cos${k}x`);
+            pasos.push(`📌 Regla: d/dx[cos(u)] = -sen(u) · du/dx`);
+            pasos.push(`📌 u = ${k}x, du/dx = ${k}`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: cosx (sin número) ==========
+        if (expr === 'cosx') {
+            let derivada = '-senx';
+            pasos.push(`📌 Función: cosx`);
+            pasos.push(`📌 Regla: d/dx[cos(x)] = -sen(x)`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: tanx ==========
+        if (expr === 'tanx') {
+            let derivada = 'sec²x';
+            pasos.push(`📌 Función: tanx`);
+            pasos.push(`📌 Regla: d/dx[tan(x)] = sec²(x)`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: e^(kx) ==========
+        let expMatch = expr.match(/^e\^\((\d+)x\)$/);
+        if (expMatch) {
+            let k = expMatch[1];
+            let derivada = `${k}e^(${k}x)`;
+            pasos.push(`📌 Función: e^(${k}x)`);
+            pasos.push(`📌 Regla: d/dx[e^u] = e^u · du/dx`);
+            pasos.push(`📌 u = ${k}x, du/dx = ${k}`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: e^(x) ==========
+        if (expr === 'e^(x)' || expr === 'e^x') {
+            let derivada = 'e^(x)';
+            pasos.push(`📌 Función: e^x`);
+            pasos.push(`📌 Regla: d/dx[e^x] = e^x`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: ln(kx) ==========
+        let lnMatch = expr.match(/^ln(\d+)x$/);
+        if (lnMatch) {
+            let derivada = '1/x';
+            pasos.push(`📌 Función: ln${lnMatch[1]}x`);
+            pasos.push(`📌 Regla: d/dx[ln(u)] = (1/u) · du/dx`);
+            pasos.push(`📌 u = ${lnMatch[1]}x, du/dx = ${lnMatch[1]}`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: lnx ==========
+        if (expr === 'lnx') {
+            let derivada = '1/x';
+            pasos.push(`📌 Función: lnx`);
+            pasos.push(`📌 Regla: d/dx[ln(x)] = 1/x`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: ax^n (potencia) ==========
+        let potMatch = expr.match(/^(\d*)x\^(\d+)$/);
+        if (potMatch) {
+            let coef = potMatch[1] === '' ? 1 : parseInt(potMatch[1]);
+            let exp = parseInt(potMatch[2]);
+            let nuevoCoef = coef * exp;
+            let nuevoExp = exp - 1;
+            let derivada = (nuevoExp === 1) ? `${nuevoCoef}x` : (nuevoExp === 0) ? `${nuevoCoef}` : `${nuevoCoef}x^${nuevoExp}`;
+            if (derivada === '1x') derivada = 'x';
+            pasos.push(`📌 Función: ${coef}x^${exp}`);
+            pasos.push(`📌 Regla: d/dx[ax^n] = a·n·x^(n-1)`);
+            pasos.push(`📌 ${coef} · ${exp} · x^${exp-1} = ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: x (sola) ==========
+        if (expr === 'x') {
+            pasos.push(`📌 Función: x`);
+            pasos.push(`📌 Regla: d/dx[x] = 1`);
+            return { pasos, derivada: '1', exito: true };
+        }
+        
+        // ========== CASO: ax (lineal) ==========
+        let linMatch = expr.match(/^(\d+)x$/);
+        if (linMatch) {
+            let coef = linMatch[1];
+            let derivada = coef;
+            pasos.push(`📌 Función: ${coef}x`);
+            pasos.push(`📌 Regla: d/dx[ax] = a`);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== CASO: constante ==========
+        let constMatch = expr.match(/^-?\d+$/);
+        if (constMatch) {
+            pasos.push(`📌 Función: ${constMatch[0]} (constante)`);
+            pasos.push(`📌 Regla: d/dx[constante] = 0`);
+            return { pasos, derivada: "0", exito: true };
+        }
+        
+        // ========== PRODUCTOS ==========
+        // Detectar producto implícito como "x^2 senx"
+        let implicitMatch = expr.match(/^([a-z0-9\^\*]+)(senx|cosx|tanx|sen\d+x|cos\d+x|ln\d+x|e\^\(.*\))$/);
+        if (implicitMatch) {
+            let u = implicitMatch[1];
+            let v = implicitMatch[2];
+            pasos.push(`📌 Función: ${u} · ${v} (producto)`);
+            pasos.push(`📌 Regla del producto: d/dx[u·v] = u'·v + u·v'`);
+            
+            let uDer = derivarManual(u);
+            let vDer = derivarManual(v);
+            if (!uDer.exito) return uDer;
+            if (!vDer.exito) return vDer;
+            
+            let derivada = `${uDer.derivada}·${v} + ${u}·${vDer.derivada}`;
+            derivada = derivada.replace(/·/g, '');
+            derivada = derivada.replace(/\*/g, '');
+            derivada = derivada.replace(/1([a-z])/g, '$1');
+            derivada = derivada.replace(/\+-/g, '-');
+            
+            pasos.push(...uDer.pasos);
+            pasos.push(...vDer.pasos);
+            pasos.push(`📌 Resultado: ${derivada}`);
+            return { pasos, derivada, exito: true };
+        }
+        
+        // ========== SUMAS ==========
+        if (expr.includes('+')) {
+            let terminos = [];
+            let actual = "";
+            let parentesis = 0;
+            for (let i = 0; i < expr.length; i++) {
+                let c = expr[i];
+                if (c === '(') parentesis++;
+                if (c === ')') parentesis--;
+                if (c === '+' && parentesis === 0) {
+                    if (actual) terminos.push(actual);
+                    actual = "";
+                } else {
+                    actual += c;
+                }
+            }
+            if (actual) terminos.push(actual);
+            
+            pasos.push(`📌 Función original (suma): ${expr}`);
+            pasos.push(`📌 Descomponiendo: ${terminos.join(" + ")}`);
+            
+            let derivadas = [];
+            for (let i = 0; i < terminos.length; i++) {
+                let res = derivarManual(terminos[i]);
+                if (!res.exito) return res;
+                derivadas.push(res.derivada);
+                pasos.push(...res.pasos);
+            }
+            
+            let derivadaFinal = derivadas.join(" + ");
+            derivadaFinal = derivadaFinal.replace(/\+ -/g, '- ');
+            derivadaFinal = derivadaFinal.replace(/0 \+ /g, '');
+            derivadaFinal = derivadaFinal.replace(/ \+ 0/g, '');
+            derivadaFinal = derivadaFinal.replace(/\+$/g, '');
+            if (derivadaFinal === "") derivadaFinal = "0";
+            
+            pasos.push(`📌 Derivada total: ${derivadaFinal}`);
+            return { pasos, derivada: derivadaFinal, exito: true };
+        }
+        
+        return { error: `No se pudo derivar: ${expr}`, exito: false };
+    }
+    
+    function mostrar(original, resultado) {
+        const contenedor = document.getElementById('resultado');
+        if (!resultado.exito) {
+            contenedor.innerHTML = `<div style="color:#f66;">❌ ${resultado.error}</div>`;
+            return;
+        }
+        let html = `<div><strong>📌 Función original:</strong> ${original}</div>`;
+        html += `<hr><div><strong>🔍 Pasos:</strong></div>`;
+        resultado.pasos.forEach((p, i) => {
+            html += `<div class="paso">${i+1}. ${p}</div>`;
+        });
+        html += `<hr><div><strong>🧨 DERIVADA FINAL:</strong> f'(x) = ${resultado.derivada}</div>`;
+        contenedor.innerHTML = html;
+    }
+    
+    document.getElementById('derivar').addEventListener('click', () => {
+        let original = document.getElementById('funcion').value.trim();
+        if (!original) return;
+        let resultado = derivarManual(original);
+        mostrar(original, resultado);
+    });
+    
+    document.querySelectorAll('.ejemplo').forEach(el => {
+        el.addEventListener('click', () => {
+            let expr = el.getAttribute('data-expr');
+            document.getElementById('funcion').value = expr;
+            document.getElementById('derivar').click();
+        });
+    });
+    
+    window.addEventListener('load', () => {
+        document.getElementById('derivar').click();
+    });
+</script>
+</body>
+</html>
